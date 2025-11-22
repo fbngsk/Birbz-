@@ -1,0 +1,9 @@
+{
+  "name": "Birbz - Connected",
+  "description": "A gamified bird watching companion app with live radar and collection features.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera",
+    "microphone"
+  ]
+}
