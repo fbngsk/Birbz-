@@ -308,6 +308,7 @@ export default function App() {
                     {!isVacationMode && (
                         <Leaderboard 
                             currentUser={userProfile} 
+                            currentXp={xp}
                             onUpdateFriends={handleUpdateFriends}
                         />
                     )}

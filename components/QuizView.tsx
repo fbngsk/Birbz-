@@ -22,7 +22,7 @@ export const QuizView: React.FC<QuizViewProps> = () => {
     const [showFeedback, setShowFeedback] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    const TOTAL_ROUNDS = 5;
+    const TOTAL_ROUNDS = 20;
 
     const startQuiz = async (selectedMode: QuizMode) => {
         setMode(selectedMode);
@@ -120,16 +120,16 @@ export const QuizView: React.FC<QuizViewProps> = () => {
     };
 
     const renderStartScreen = () => (
-        <div className="p-6 flex flex-col items-center justify-center h-full space-y-6 animate-fade-in">
-            <div className="bg-teal/10 p-6 rounded-full mb-4">
+        <div className="p-6 flex flex-col items-center justify-start h-full space-y-4 animate-fade-in pt-4">
+            <div className="bg-teal/10 p-6 rounded-full mb-2">
                 <GraduationCap size={48} className="text-teal" />
             </div>
-            <h2 className="text-3xl font-bold text-teal text-center">Vogel-Training (Profi)</h2>
-            <p className="text-gray-500 text-center max-w-xs">
+            <h2 className="text-2xl font-bold text-teal text-center">Vogel-Training (Profi)</h2>
+            <p className="text-gray-500 text-center max-w-xs text-sm">
                 Jetzt wird's knifflig! Unterscheide ähnliche Arten aus derselben Familie.
             </p>
 
-            <div className="grid grid-cols-1 w-full gap-4 mt-8">
+            <div className="grid grid-cols-1 w-full gap-3 mt-2">
                 <button 
                     onClick={() => startQuiz('image')} 
                     disabled={loading}
@@ -168,13 +168,13 @@ export const QuizView: React.FC<QuizViewProps> = () => {
 
         return (
             <div className="p-6 h-full flex flex-col animate-fade-in">
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex justify-between items-center mb-4">
                     <span className="font-bold text-gray-400 text-sm">Frage {currentRound + 1}/{TOTAL_ROUNDS}</span>
                     <span className="font-bold text-teal text-sm bg-teal/10 px-3 py-1 rounded-full">Richtig: {score}</span>
                 </div>
 
-                {/* Question Area */}
-                <div className="flex-1 flex flex-col items-center justify-center mb-8">
+                {/* Question Area - Removed flex-1 to prevent spacing out */}
+                <div className="w-full flex flex-col items-center justify-center mb-4">
                     {mode === 'image' ? (
                         <div className="w-64 h-64 bg-gray-200 rounded-3xl overflow-hidden shadow-lg border-4 border-white relative">
                             {question.image ? (
@@ -237,7 +237,7 @@ export const QuizView: React.FC<QuizViewProps> = () => {
     const renderResult = () => (
         <div className="p-6 h-full flex flex-col items-center justify-center animate-fade-in text-center">
             <div className="mb-6">
-                {score >= 3 ? (
+                {score >= TOTAL_ROUNDS * 0.7 ? (
                     <div className="text-6xl animate-bounce">🎓</div>
                 ) : (
                     <div className="text-6xl">📖</div>

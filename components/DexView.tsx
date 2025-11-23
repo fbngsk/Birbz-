@@ -76,9 +76,12 @@ const DexBirdCard = ({ bird, isCollected, onClick }: { bird: Bird, isCollected: 
             onClick={onClick} 
             className={`aspect-square rounded-3xl p-3 flex flex-col justify-between relative overflow-hidden transition-all cursor-pointer active:scale-95 ${isCollected ? 'bg-white shadow-sm border border-orange' : 'bg-gray-100 border border-transparent opacity-80'}`}
         >
-            <div className={`absolute top-2 right-2 text-[10px] font-bold ${isCollected ? 'text-teal' : 'text-gray-400'}`}>
-                {isCollected ? '✓' : `#${bird.id.substring(0,3)}`}
-            </div>
+            {isCollected && (
+                <div className="absolute top-2 right-2 text-[10px] font-bold text-teal bg-white/60 px-1.5 py-0.5 rounded-full shadow-sm backdrop-blur-sm">
+                    ✓
+                </div>
+            )}
+            
             <div className="flex-1 flex items-center justify-center overflow-hidden">
                 {imageUrl ? (
                     <img 

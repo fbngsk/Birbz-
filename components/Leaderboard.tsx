@@ -4,13 +4,15 @@ import { Trophy, Users, Globe, Search, UserPlus, Check, Loader2, X, Copy, Share2
 import { LeaderboardScope, UserProfile, LeaderboardEntry } from '../types';
 import { getAvatarUrl } from '../services/birdService';
 import { supabase } from '../lib/supabaseClient';
+import { MOCK_LEADERBOARDS } from '../constants';
 
 interface LeaderboardProps {
     currentUser: UserProfile;
+    currentXp: number;
     onUpdateFriends: (newFriends: string[]) => void;
 }
 
-export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, onUpdateFriends }) => {
+export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, currentXp, onUpdateFriends }) => {
     const [scope, setScope] = useState<LeaderboardScope>('circle');
     const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
     const [loading, setLoading] = useState(false);
@@ -27,6 +29,39 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, onUpdateF
         const fetchLeaderboard = async () => {
             setLoading(true);
             try {
+                // GUEST MODE / NO ID HANDLING
+                // If user has no ID (Guest), do not query database. Use Mock data + Local Stats.
+                if (!currentUser.id) {
+                    const guestEntry: LeaderboardEntry = {
+                        id: 'guest',
+                        rank: 0,
+                        name: currentUser.name,
+                        xp: currentXp,
+                        avatarSeed: currentUser.avatarSeed,
+                        isUser: true
+                    };
+
+                    let mockData = [...MOCK_LEADERBOARDS[scope]];
+                    // Add guest to mock data if not present (simple simulation)
+                    if (!mockData.find(m => m.isUser)) {
+                        mockData.push(guestEntry);
+                    } else {
+                        // Update the 'isUser' mock entry with real local XP
+                        mockData = mockData.map(m => m.isUser ? guestEntry : m);
+                    }
+
+                    // Sort
+                    const ranked = mockData.sort((a, b) => b.xp - a.xp).map((entry, idx) => ({
+                        ...entry,
+                        rank: idx + 1
+                    }));
+                    
+                    setLeaderboardData(ranked);
+                    setLoading(false);
+                    return;
+                }
+
+                // LOGGED IN MODE
                 let query = supabase
                     .from('profiles')
                     .select('id, name, xp, avatar_seed')
@@ -52,11 +87,13 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, onUpdateF
                 if (error) throw error;
 
                 if (data) {
-                    const mapped: LeaderboardEntry[] = data.map((p: any, index: number) => ({
+                    const mapped: LeaderboardEntry[] = data.map((p: any) => ({
                         id: p.id,
-                        rank: index + 1,
+                        rank: 0, // Assigned after sort
                         name: p.name,
-                        xp: p.xp,
+                        // If this row is the current user, use the local, real-time XP 
+                        // (DB might lag behind slightly)
+                        xp: p.id === currentUser.id ? Math.max(p.xp, currentXp) : p.xp,
                         avatarSeed: p.avatar_seed,
                         isUser: p.id === currentUser.id
                     }));
@@ -69,15 +106,23 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, onUpdateF
 
                     setLeaderboardData(ranked);
                 }
-            } catch (err) {
-                console.error("Error fetching leaderboard:", err);
+            } catch (err: any) {
+                console.error("Error fetching leaderboard:", err.message || err);
+                // Fallback to local display on error
+                setLeaderboardData([{
+                    rank: 1,
+                    name: currentUser.name,
+                    xp: currentXp,
+                    avatarSeed: currentUser.avatarSeed,
+                    isUser: true
+                }]);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchLeaderboard();
-    }, [scope, currentUser.friends, currentUser.id]);
+    }, [scope, currentUser.friends, currentUser.id, currentXp]);
 
     // Search Users
     const handleSearch = async () => {
@@ -103,6 +148,12 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser, onUpdateF
 
     // Add Friend
     const addFriend = async (friendId: string) => {
+        // Guests can't add friends permanently
+        if (!currentUser.id) {
+            alert("Bitte erstelle ein Konto, um Freunde hinzuzufügen.");
+            return;
+        }
+
         const currentFriends = currentUser.friends || [];
         if (currentFriends.includes(friendId)) return;
 
